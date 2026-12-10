@@ -1,4 +1,4 @@
-/**
+ /**
  * TD2 - Exercice 3 : Modèle Producteur-Consommateur (boîte aux lettres à 1 place) avec Moniteur Java.
  *
  * Ce code illustre le patron CANONIQUE de coordination avec synchronized + wait() + notifyAll() :
