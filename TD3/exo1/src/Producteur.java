@@ -1,5 +1,8 @@
 import java.util.Random;
 
+/**
+ * TD3 - Exercice 1 : Thread Producteur numéroté déposant des messages dans Donnee (protégée par Lock/Condition).
+ */
 public class Producteur extends Thread {
 
     private final Donnee donnee;
@@ -27,6 +30,7 @@ public class Producteur extends Thread {
         System.out.println(">>> Producteur " + numero + " run");
         for (int i = 1; i <= nombreProductions; i++) {
             try {
+                // Identifie clairement quel producteur a créé quel message
                 donnee.ajouter("Message_" + numero + "_" + i);
                 Thread.sleep(random.nextInt(50));
 

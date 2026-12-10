@@ -5,6 +5,9 @@ public class Main {
     public static void main(String[] args) 
     {
         Aeroport charleDeGaulle = new Aeroport("Charle de Gaulle");
+        // Selon l'énoncé du TD3 Exo 3 : l'aéroport dispose d'une UNIQUE piste partagée entre tous les avions.
+        // Chaque Avion doit donc recevoir la MÊME référence de Piste dans son constructeur (ex. new Avion("A380", piste090, true))
+        // afin d'appeler piste.demanderAtterrissage() ou piste.demanderDecollage() dans sa méthode run().
         Piste piste090 = new Piste("090");
         Piste piste270 = new Piste("270");
 

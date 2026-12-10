@@ -18,15 +18,24 @@ import java.util.concurrent.Future;
         - get()                 -> récupérer ce que le traitement a renvoyé
         - cancel()              -> annuler le traitement
  */
+/**
+ * Exemple d'utilisation des Pools de Threads (ExecutorService) et des résultats asynchrones (Future).
+ *
+ * Intérêt (vu au bilan du TD1) : créer et détruire des threads système a un coût (overhead).
+ * Un ExecutorService réutilise un pool (réservoir) de threads existants pour exécuter plusieurs tâches.
+ */
 public class MainExecutors {
 
     public static void main(String[] args) {
 
+        // Création d'un pool de 4 threads réutilisables (idéal pour borner l'utilisation CPU)
+        // Astuce TP : on utilise souvent Runtime.getRuntime().availableProcessors() pour adapter au CPU.
         ExecutorService ex = Executors.newFixedThreadPool(4);
-        // ExecutorService ex = Executors.newCachedThreadPool();
-        // Executor ex = Executors.newSingleThreadExecutor();
+        // ExecutorService ex = Executors.newCachedThreadPool(); // Crée des threads à la demande, les recycle après 60s d'inactivité
+        // Executor ex = Executors.newSingleThreadExecutor();    // 1 seul thread : les tâches s'exécutent l'une après l'autre (FIFO)
 
 
+        // Définition d'une tâche via l'interface fonctionnelle Runnable (expression lambda, ne renvoie rien)
         Runnable task1 = () -> 
         {
             for (int i = 0; i < 5; i++){
@@ -49,16 +58,22 @@ public class MainExecutors {
             }
         };
 
+        // execute() lance un Runnable sans retour ("fire and forget")
         // ex.execute(task1);
         // ex.execute(task2);
 
+        // submit() soumet la tâche au pool et renvoie un objet Future permettant de suivre sa progression
         // Future<?> fut1 = ex.submit(task1);
         // Future<?> fut2 = ex.submit(task2);
 
+        // Ici, submit(Runnable, T result) renvoie la valeur fournie lorsque la tâche se termine avec succès.
+        // (Pour une tâche qui calcule et retourne directement une valeur, on utilise Callable<T> au lieu de Runnable).
         Future<String> fut1 = ex.submit(task1, "Je suis la tâche 1, j'ai fini");
         Future<String> fut2 = ex.submit(task2, "Je suis la tâche 2, j'ai fini");
 
 
+        // Attente active temporisée (polling) tant que l'une des deux tâches n'est pas terminée.
+        // Note : appeler directement fut1.get() puis fut2.get() bloquerait aussi le main sans boucle while (équivalent de join()).
         while(!fut1.isDone() || !fut2.isDone()) {
             System.out.println("On attend ...");
             try {
@@ -70,6 +85,7 @@ public class MainExecutors {
             System.out.println("Tous s'est terminé !");
         } */
 
+       // Récupération des résultats via Future.get() (bloquant si la tâche n'est pas finie)
        if (fut1.isDone()) {
             try {
                 System.out.println(fut1.get());
@@ -81,6 +97,8 @@ public class MainExecutors {
             } catch (Exception e) { }
        }
 
+        // ⚠️ INDISPENSABLE : ferme le pool (n'accepte plus de nouvelles tâches et arrête les threads une fois finis).
+        // Sans shutdown(), les threads du pool restent en attente et le programme Java ne se termine jamais !
         ex.shutdown();
 
         /*

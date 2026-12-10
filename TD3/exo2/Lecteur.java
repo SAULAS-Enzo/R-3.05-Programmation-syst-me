@@ -1,3 +1,6 @@
+/**
+ * TD3 - Exercice 2 : Thread Lecteur consultant la ressource partagée en parallèle d'autres lecteurs.
+ */
 public class Lecteur extends Thread
 {
 
@@ -12,8 +15,10 @@ public class Lecteur extends Thread
         this.ressource = ressource;
     }
 
+    @Override
     public void run(){
         for (int i=0; i<10; i++){
+            // Accès protégé par rwLock.readLock() -> n'empêche pas les autres Lecteur de lire simultanément
             this.livre = ressource.lire(i);
             System.out.println(this.nom + " a lu : "+livre);
         }

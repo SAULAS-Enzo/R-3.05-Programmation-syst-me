@@ -1,3 +1,6 @@
+/**
+ * Thread Consommateur : retire et affiche 'nombreConsommations' messages depuis l'objet partagé Donnee.
+ */
 public class Consommateur extends Thread {
 
     private final Donnee donnee;
@@ -19,10 +22,12 @@ public class Consommateur extends Thread {
         System.out.println(">>> Consommateur " + this.numero+" run");
         for (int i = 0; i < nombreConsommations; i++) {
             try {
+                // Appel potentiellement bloquant (wait) si aucune donnée n'est disponible
                 String donneeRecuperee = donnee.recuperer();
                 String nom = numero == 0 ? "Consommateur" : "Consommateur " + numero;
                 System.out.println(nom + " a retiré : " + donneeRecuperee);
             } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
                 return ;
             }
         }
